@@ -129,8 +129,16 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="erstelleFormen.cpp" />
     <ClCompile Include="include\glad\src\glad.c" />
+    <ClCompile Include="input.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="mousePos.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="erstelleFormen.h" />
+    <ClInclude Include="input.h" />
+    <ClInclude Include="mousePos.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
