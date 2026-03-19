@@ -39,6 +39,7 @@ bool IstTasteGedrückt(Tasten taste) {
     case Key_X: return glfwGetKey(window, GLFW_KEY_X) == GLFW_PRESS;
     case Key_Y: return glfwGetKey(window, GLFW_KEY_Y) == GLFW_PRESS;
     case Key_Z: return glfwGetKey(window, GLFW_KEY_Z) == GLFW_PRESS;
+    case egal:  return glfwGetKey(window, GLFW_KEY_Z) == GLFW_PRESS;
 
     default:
         return false;

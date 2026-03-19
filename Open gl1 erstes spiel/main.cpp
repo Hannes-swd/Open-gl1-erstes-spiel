@@ -11,11 +11,9 @@ GLFWwindow* window;
 
 int main(void)
 {
-    /* Initialize the library */
     if (!glfwInit())
         return -1;
 
-    /* Create a windowed mode window and its OpenGL context */
     window = glfwCreateWindow(1040, 1080, "Hello World", NULL, NULL);
     if (!window)
     {
@@ -23,16 +21,16 @@ int main(void)
         return -1;
     }
 
-    /* Make the window's context current */
+    int windowWidth, windowHeight;
+    glfwGetWindowSize(window, &windowWidth, &windowHeight);
+
     glfwMakeContextCurrent(window);
 
-    // GLAD initialisieren
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
     {
         return -1;
     }
 
-    // Vertex Shader
     const char* vertexShaderSource = "#version 330 core\n"
         "layout (location = 0) in vec3 aPos;\n"
         "layout (location = 1) in vec3 aColor;\n"
@@ -44,7 +42,6 @@ int main(void)
         "   ourColor = aColor;\n"
         "}\0";
 
-    // Fragment Shader
     const char* fragmentShaderSource = "#version 330 core\n"
         "out vec4 FragColor;\n"
         "in vec3 ourColor;\n"
@@ -53,7 +50,6 @@ int main(void)
         "   FragColor = vec4(ourColor, 1.0);\n"
         "}\n\0";
 
-    // Shader kompilieren
     unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
     glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
     glCompileShader(vertexShader);
@@ -78,7 +74,6 @@ int main(void)
     // ===== DREIECKE IN VERTICES KONVERTIEREN =====
     std::vector<float> vertexDaten = dreieckeZuVertices();
 
-    // OpenGL Buffer vorbereiten
     unsigned int VBO, VAO;
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
@@ -86,15 +81,12 @@ int main(void)
     glBindVertexArray(VAO);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
 
-    // Jetzt mit den echten Daten füllen!
     glBufferData(GL_ARRAY_BUFFER, vertexDaten.size() * sizeof(float),
         vertexDaten.data(), GL_STATIC_DRAW);
 
-    // Position (Location = 0)
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
 
-    // Farbe (Location = 1)
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float),
         (void*)(3 * sizeof(float)));
     glEnableVertexAttribArray(1);
@@ -103,30 +95,30 @@ int main(void)
     glBindVertexArray(0);
 
     float position = 0.0f;
-    float geschwindigkeit = 0.001f;  // Schneller gemacht
-    erstelleQuadrat(
-        -0.5f, -0.5f,
-        1.0f, 1.0f,
-        1.0f, 0.0f, 1.0f
-    );
-    erstelleKreis(0.0f, 0.5f, 0.1f, 1.0f, 1.0f, 0.0f);
+
     while (!glfwWindowShouldClose(window))
     {
-        /* Render here */
-        glClear(GL_COLOR_BUFFER_BIT);  // Diese Funktion kommt von GLAD!
+        glClear(GL_COLOR_BUFFER_BIT);
 
-        
+        float mouseposx = (GetMousePosition().posx / windowWidth) * 2.0f - 1.0f;
+        float mouseposy = (GetMousePosition().posy / windowHeight) * 2.0f - 1.0f;
+        mouseposy = -mouseposy;
 
+        if (IstTasteGedrückt(MouseLinks))
+        {
+            erstelleKreis(mouseposx, mouseposy, 0.1f, 1.0f, 1.0f, 0.0f);
+        }
+        if (IstTasteGedrückt(MouseRechts))
+        {
+            erstelleKreis(mouseposx, mouseposy, 0.1f, 1.0f, 0.0f, 1.0f);
+        }
 
-        // ===== WICHTIG: Neue Vertices aus aktuellen Dreiecken =====
         vertexDaten = dreieckeZuVertices();
 
-        // ===== WICHTIG: OpenGL Buffer aktualisieren =====
         glBindBuffer(GL_ARRAY_BUFFER, VBO);
         glBufferData(GL_ARRAY_BUFFER, vertexDaten.size() * sizeof(float),
             vertexDaten.data(), GL_STATIC_DRAW);
 
-        // ===== Shader und Zeichnen =====
         glUseProgram(shaderProgram);
         glBindVertexArray(VAO);
 

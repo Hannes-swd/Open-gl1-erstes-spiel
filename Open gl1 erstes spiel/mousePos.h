@@ -1,4 +1,5 @@
 #pragma once
+
 extern GLFWwindow* window;
 
 struct Vector2 {

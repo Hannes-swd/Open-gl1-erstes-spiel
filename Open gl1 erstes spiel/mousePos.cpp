@@ -2,7 +2,6 @@
 #include <iostream>  
 #include <vector>
 #include "mousePos.h"
-
 Vector2 GetMousePosition() {
     double mouseX, mouseY;
     glfwGetCursorPos(window, &mouseX, &mouseY);
