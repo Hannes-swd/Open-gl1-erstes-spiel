@@ -134,11 +134,16 @@
     <ClCompile Include="input.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="mousePos.cpp" />
+    <ClCompile Include="textur.cpp" />
+    <ClCompile Include="texturShader.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\..\..\..\Downloads\stb_image.h" />
     <ClInclude Include="erstelleFormen.h" />
     <ClInclude Include="input.h" />
     <ClInclude Include="mousePos.h" />
+    <ClInclude Include="textur.h" />
+    <ClInclude Include="texturShader.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
