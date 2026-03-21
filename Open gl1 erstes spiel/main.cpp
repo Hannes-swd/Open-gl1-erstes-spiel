@@ -2,8 +2,6 @@
 #include <GLFW/glfw3.h>
 #include <iostream>
 #include <vector>
-#include "input.h"
-#include "mousePos.h"
 #include "erstelleFormen.h"
 #include "textur.h"
 #include "texturShader.h"
@@ -19,66 +17,90 @@ int main(void)
     glfwMakeContextCurrent(window);
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) return -1;
 
-    // 1. Shader mit Textur erstellen
+    // Shader
     unsigned int shader = erstelleTexturShaderProgram();
 
-    // 2. Formen erstellen: ein Quadrat, das das Bild aufnimmt
+    // ===== 1. PARK (groß, Hintergrund) =====
     Dreiecke.clear();
-    erstelleQuadrat(-0.5f, -0.5f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-    // Quadrat besteht aus 2 Dreiecken; wir setzen Textur-Koordinaten für beide
+    erstelleQuadrat(-1.0f, -1.0f, 2.0f, 2.0f, 1.0f, 1.0f, 1.0f);
     setzeTexturKoordsIndex(0, 0, 0, 1, 0, 0, 1);
     setzeTexturKoordsIndex(1, 1, 0, 1, 1, 0, 1);
 
-    // 3. Textur laden
-    unsigned int textur = ladeTextur("auto.jpg");
+    std::vector<float> parkVertices = dreieckeZuVerticesMitTextur();
 
-    // 4. Vertex-Daten erzeugen (5 floats pro Vertex: x,y,z, u,v)
-    std::vector<float> vertices = dreieckeZuVerticesMitTextur();
+    unsigned int parkVAO, parkVBO;
+    glGenVertexArrays(1, &parkVAO);
+    glGenBuffers(1, &parkVBO);
 
-    // 5. VAO/VBO einrichten
-    unsigned int VAO, VBO;
-    glGenVertexArrays(1, &VAO);
-    glGenBuffers(1, &VBO);
-
-    glBindVertexArray(VAO);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), vertices.data(), GL_STATIC_DRAW);
-
-    // Position-Attribut (location 0) – 3 floats
+    glBindVertexArray(parkVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, parkVBO);
+    glBufferData(GL_ARRAY_BUFFER, parkVertices.size() * sizeof(float),
+        parkVertices.data(), GL_STATIC_DRAW);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
-    // Textur-Koordinaten (location 1) – 2 floats
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
     glEnableVertexAttribArray(1);
 
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    glBindVertexArray(0);
+    // ===== 2. AUTO (klein, Vordergrund) =====
+    Dreiecke.clear();
+    erstelleQuadrat(-0.3f, -0.3f, 0.6f, 0.6f, 1.0f, 1.0f, 1.0f);
+    setzeTexturKoordsIndex(0, 0, 0, 1, 0, 0, 1);
+    setzeTexturKoordsIndex(1, 1, 0, 1, 1, 0, 1);
 
-    // 6. Hauptschleife – nur zeichnen
+    std::vector<float> autoVertices = dreieckeZuVerticesMitTextur();
+
+    unsigned int autoVAO, autoVBO;
+    glGenVertexArrays(1, &autoVAO);
+    glGenBuffers(1, &autoVBO);
+
+    glBindVertexArray(autoVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, autoVBO);
+    glBufferData(GL_ARRAY_BUFFER, autoVertices.size() * sizeof(float),
+        autoVertices.data(), GL_STATIC_DRAW);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+
+    // Texturen laden
+    unsigned int parkBild = ladeTextur("park.png");
+    unsigned int autoBild = ladeTextur("auto.jpg");
+
+    // Hauptschleife
     while (!glfwWindowShouldClose(window))
     {
         glClear(GL_COLOR_BUFFER_BIT);
 
         glUseProgram(shader);
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, textur);
-        glUniform1i(glGetUniformLocation(shader, "ourTexture"), 0);
 
-        // Offset 0,0 – das Bild bleibt an Ort
+        // 1. PARK zeichnen
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, parkBild);
+        glUniform1i(glGetUniformLocation(shader, "ourTexture"), 0);
         glUniform1f(glGetUniformLocation(shader, "offsetX"), 0.0f);
         glUniform1f(glGetUniformLocation(shader, "offsetY"), 0.0f);
 
-        glBindVertexArray(VAO);
-        glDrawArrays(GL_TRIANGLES, 0, vertices.size() / 5);
-        glBindVertexArray(0);
+        glBindVertexArray(parkVAO);
+        glDrawArrays(GL_TRIANGLES, 0, parkVertices.size() / 5);
+
+        // 2. AUTO zeichnen (darüber)
+        glBindTexture(GL_TEXTURE_2D, autoBild);
+        glUniform1i(glGetUniformLocation(shader, "ourTexture"), 0);
+        glUniform1f(glGetUniformLocation(shader, "offsetX"), 0.0f);  // Auto in der Mitte
+        glUniform1f(glGetUniformLocation(shader, "offsetY"), 0.0f);
+
+        glBindVertexArray(autoVAO);
+        glDrawArrays(GL_TRIANGLES, 0, autoVertices.size() / 5);
 
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
 
     // Aufräumen
-    glDeleteVertexArrays(1, &VAO);
-    glDeleteBuffers(1, &VBO);
+    glDeleteVertexArrays(1, &parkVAO);
+    glDeleteBuffers(1, &parkVBO);
+    glDeleteVertexArrays(1, &autoVAO);
+    glDeleteBuffers(1, &autoVBO);
     glDeleteProgram(shader);
     glfwTerminate();
     return 0;
